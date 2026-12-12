@@ -22,7 +22,7 @@
 | 图片帖发到多个平台 | `batch_publish_image_carousel` | `iceonix batch-publish --image ...` |
 | 查询 / 等待图片帖批次 | `get_publish_batch` / `await_publish_batch` | — |
 | 重试失败平台 / 有意重发 | `retry_publish_batch` / `republish_batch` | `iceonix republish` |
-| 只写发布文案、先不发 | `update_project_publish_copy` | — |
+| 只写发布信息、先不发 | `update_work_publishing` | — |
 
 - **dryRun（预演）**：四个发布工具都接受 `dryRun`（CLI `--dry-run`）。为 true 时真实打开平台、上传素材、填写文案，只跳过最后的发布点击，成功返回「测试通过（dry-run，未真正发布）」。
 - **confirmPublish**：真实发布、重发和重试必须传 `confirmPublish=true`（CLI `--confirm`），只有按共同规则取得授权后才能传。漏传会被冰爪拒绝并提示「真实发布需要用户确认」，这时先问用户，不要自己补传。公众号长文章只存草稿，不需要它。
@@ -78,7 +78,7 @@ find ~/.hermes/cache/videos ~/.hermes/cache/documents -type f \
 
 用之前把文件名、时间和大小报给用户确认，例如「我收到 video_xxx.mov（10:52，1.8MB），就用它发布，对吗？」；时间相近的有多个就列出来让他选。视频和发布指令在聊天里常分两条到达，顺序不定：凑齐「视频绝对路径」和「目标平台」再执行，缺哪个问哪个，不要猜。
 
-**图片帖**：`imagePaths` 的数组顺序就是发布顺序。缓存里找图（`~/.hermes/cache/images`）时同样要把文件名、时间、大小和最终顺序发给用户确认；不要整目录全选，不要混入临时图片，不要改动用户确认过的顺序。在项目里发布时，只用本轮附件、生成工具返回的路径和项目里明确的素材，不扫描其它项目或目录。
+**图片帖**：`imagePaths` 的数组顺序就是发布顺序。缓存里找图（`~/.hermes/cache/images`）时同样要把文件名、时间、大小和最终顺序发给用户确认；不要整目录全选，不要混入临时图片，不要改动用户确认过的顺序。在项目里发布时，只用本轮附件和项目里明确的素材，不扫描其它项目或目录。
 
 **图片帖约束：**
 
@@ -105,23 +105,25 @@ find ~/.hermes/cache/videos ~/.hermes/cache/documents -type f \
 - 用户只给了想法时，为各平台写有差异的标题、正文和最多 5 个标签：抖音简短有节奏，小红书生活化可适当用 emoji，视频号正式有深度，B站接地气可稍长，快手真实直白。
 - 标签不带 `#`，最多 5 个；冰爪会为 `#` 和分隔空格预留字数。朋友圈没有标题框，优先用 `caption`，正文为空时才用 `title` 兜底。
 - 标题只用文字、数字、空格、连字符和下划线；书名号、引号、冒号、感叹号、问号、斜杠、括号和 Emoji 改成空格。冰爪执行前还会再清洗一次。
-- 只写文案先不发：用 `get_editor_project` 读字幕（没有就 `transcribe_video`），再 `update_project_publish_copy(projectId, expectedRevision, title, caption, tags)` 写回项目，告诉用户去冰爪项目的发布页审核。
+- 只写发布信息先不发：需要字幕或文案参考时先用 `transcribe_video` 转写再写，再 `update_work_publishing(projectId, expectedRevision, ...)` 一次写回标题、按平台标题（`titles`）、正文、按平台正文（`captions`）、标签、作者首评、目标平台、定时计划（`scheduleAt`，只存计划不触发发布；平台都支持平台定时且在 3 小时 1 分到 7 天之间时由平台到点发，否则冰爪到点发、Mac 要开着）与视频封面（`coverAssetId` 或 `coverPath`；图文不收封面），告诉用户去冰爪作品页确认后发布。
+- 封面：用你自己的出图工具做好后，先存进项目文件夹（`get_project` 返回的 `projectPath` 下），再把这个绝对路径传给 `coverPath`；冰爪不收项目和冰爪工作区以外的文件。项目里已有的图片传 `coverAssetId`。只有视频收封面，图文的封面就是第一张图。
 
 **作者首评：**
 
-- 视频和图文项目都可以写作者首评：`update_project_publish_copy` 的 `firstComments`（键为平台 ID 或 `default`，每个平台最多 3 条），或 `save_up100_plan` 的 `firstComments`。
+- 视频和图文项目都可以写作者首评：`update_work_publishing` 的 `firstComments`（键为平台 ID 或 `default`，每个平台最多 3 条）。
 - 写了几条就发几条：第一条发成作者首评，其余等它出现后依次回复在它下面，每条只发一次；不想发的就别写（`firstCommentPicks` 已弃用，传了也会被忽略）。小红书、视频号、抖音的视频和图文在发布成功、作品过审后，由冰爪在 Mac 空闲时自动发；视频号的首评发出后自动置顶。其余平台和带链接的条目只放在发布通知里，由用户手动发。
 - 写法：像作者本人在评论区补一句，例如补充信息、抛个问题引导互动、预告下一期。一两句话，不堆标签。首评不要带链接、二维码，也不要写「看主页」「私信我」这类导流；带链接的不会自动发。
 - 写了首评就默认自动发，不用另开开关。用户明确不要自动发时才传 `firstCommentAuto: false`；用户也可以在冰爪的发布面板或项目详情里把首评清空。
 - 直接发布时也能带首评：`publish_video` 传 `firstComments`（字符串数组），`batch_publish_image_carousel` 传按平台的 `firstComments`（键为平台 ID 或 `default`），远程接入的这两个工具同样支持。只有小红书、视频号、抖音的视频和图文能带，其它平台、带链接、超过 3 条或超过 500 字都会在入队前被拒绝，按报错改好再发；预演不发首评。这样发的首评结果看 `get_publish_batch` 各平台的 `firstComments`（`waiting_publish` 等发布、`waiting` 等待发送、`posted`、`needs_review`、`expired`、`stopped`、`not_sent`、`dry_run`），顶层 `firstCommentsPending=true` 时过一阵再查同一批次。
 - 首评结果在 `get_project` 返回的 `project.publish_results.<平台>.first_comment` 里（`waiting` / `posted` / `needs_review` / `expired` / `stopped` / `skipped`）。汇报时照录，不要自己去平台核验或补发评论。
 
-**自己作品的评论（小红书、视频号、抖音）：**
+**自己作品的评论（小红书、视频号、抖音、Threads）：**
 
-- `list_platform_posts(platform?)` 支持 `platform = xhs / wechat / douyin`。列出网页版主页或评论管理页上已加载的自己的作品（标题、`postId`、创建时间、评论数等，小红书包含 noteID 与链接，视频号同时列视频和图文，`contentType` 标明类型），不会翻完全部历史作品。
+- `list_platform_posts(platform?)` 支持 `platform = xhs / wechat / douyin / threads`。列出网页版主页或评论管理页上已加载的自己的作品（标题、`postId`、创建时间、评论数等，小红书包含 noteID 与链接，视频号同时列视频和图文，`contentType` 标明类型），不会翻完全部历史作品。
 - `get_platform_post` 读一条自己的作品：标题、发布时间、评论数和评论列表（评论者、是否作者、内容、时间等）。小红书可通过 `url` 或 `postId`，视频号、抖音必须传入 `list_platform_posts` 返回的 `postId`。`commentsComplete` 为 false 时，列表只是当前加载出来的部分。
 - 要找新评论，就拿 `postedAt` 和你上次读取的时间比；冰爪不记录哪些评论已读过。
-- `post_platform_comment` 只能以作者身份在自己的作品下发一条评论，用户确认或预先授权后传 `confirmComment: true`。小红书可通过 `url` 或 `postId`，视频号、抖音必须传入 `postId`。支持通过 `replyTo` 进行跟评（三平台均支持）。**MCP 发的评论不会自动置顶**。一次只发一条，不要循环或批量发；两条至少隔 60 秒，24 小时最多 30 条，带链接会被拒绝。
+- `post_platform_comment` 只能以作者身份在自己的作品下发一条评论，用户确认或预先授权后传 `confirmComment: true`。小红书可通过 `url` 或 `postId`，视频号、抖音必须传入 `postId`。小红书、视频号、抖音可通过 `replyTo` 跟评自己的作者评论。**MCP 发的评论不会自动置顶**。一次只发一条，不要循环或批量发；两条至少隔 60 秒，24 小时最多 30 条，带链接会被拒绝。
+- **Threads（`platform: threads`）**：`list_platform_posts` 可传 `limit`（默认 6、最多 12），只列串文第 1 条；`postId` 用 `threads:<帖子码>`，也可以直接给自己的帖子网址。`get_platform_post` 的回复里多三个字段：`threadPart`（串文第几条，不为空的是你自己的串文，不是粉丝回复）、`replyTo`（它回复的是谁）、`hasAuthorReply`（作者回过没有）。找没回过的：`isAuthor=false` 且 `hasAuthorReply=false`。回复按热门排序，顺序不代表先后。`post_platform_comment` 的 `replyTo` 在 Threads 上可以是**粉丝的回复**正文；同样内容有好几条时加 `replyToAuthor`（对方用户名）。不给 `replyTo` 就回复帖子本身。发出后冰爪最多等 2 分钟，等不到就是 `needs_review`，同样不要重发。
 - 不支持评论别人的作品或逛别人主页留言，也不要换别的办法去做。
 - 结果是 `needs_review`（已点发送但没读到这条评论）时，照原样汇报，不要重发；重试同一次请求时复用原来的 `requestId`。
 
@@ -170,7 +172,7 @@ find ~/.hermes/cache/videos ~/.hermes/cache/documents -type f \
 - 不做矩阵群发、不批量刷屏，一次一条。
 - 你不进发布回路：不维护发布状态、不做去重，那是冰爪的职责。
 - 朋友圈和公众号只发图片帖，YouTube 只发视频。公众号贴图只存私有草稿；朋友圈真实发表不可撤回。
-- 返回的 `data.errorCode` 以 `license_` 开头时是冰爪授权问题，不是网络问题：不要重试、不要换工具，把 `message` 原样告诉用户，等用户在冰爪「账户与授权」处理好再继续。
+- 返回的 `data.errorCode` 以 `license_` 开头时是冰爪授权问题，不是网络问题：不要重试、不要换工具，把 `message` 原样告诉用户，等用户在冰爪「账户与授权」处理好再继续。其中 `license_platform_not_enabled` 是免费版只启用了 1 个平台，整批都没发：`data.enabledPlatforms` 是能用的平台（空数组是还没选），可以问用户要不要只发这些平台，用户同意后再发，不要自己去掉平台重发。
 - 项目里发布失败时，不得改用 CLI、拆成单平台、手写 `iceonix.json`，也不得用终端或界面工具操作、重启 Safari、微信或冰爪。只报告原始错误，等修复后复用原批次恢复。
 
 ## 附录：内容声明字段
