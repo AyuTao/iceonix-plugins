@@ -1,18 +1,24 @@
 # 冰爪 Iceonix 插件
 
-在 Claude Code、Codex 等 AI 工具里直接操作[冰爪](https://iceonix.com)：剪辑冰爪里打开的视频、排版公众号文章、配音和做视频、扫码登录各平台、跟进发布进度。AI 负责想和写，剪辑、配音和真实发布由你 Mac 上的冰爪 App 执行。
+对 Claude Code、Codex 说一句，把视频和图文发到抖音、小红书、视频号、B站、YouTube 等平台。AI 写标题和文案，你 Mac 上的[冰爪](https://iceonix.com)用你自己的账号去发。
+
+> 用冰爪把桌面上的海边 vlog.mov 发到抖音和小红书，标题和文案你来写，先给我看一眼。
+
+- **用你自己的账号**：平台登录留在你的 Safari 里，密码和 Cookie 不经过 AI，也不经过插件。
+- **你点头才发**：真实发布必须带上你的确认，没有确认，冰爪会拒绝。
+- **不重复发**：看不清有没有发成，就停下来等你看，不会自己再发一遍。
+
+冰爪 App 免费版能用 1 个平台，AI 也能发；新注册先送 14 天全部平台，之后 ¥99 买断。
 
 > 本仓库由冰爪主仓库自动同步，请不要直接在这里提交修改。
 
-## 使用前
-
-1. 安装冰爪 App（macOS 15 及以上，Apple Silicon）：[iceonix.com](https://iceonix.com)。
-2. 打开一次冰爪。App 启动时会把 MCP 桥接程序同步到 `~/Library/Application Support/Iceonix/HermesMCP/iceonix`，插件通过它和 App 通信。
-3. 发布前在冰爪里完成平台登录和辅助功能授权。
-
-插件只包含 MCP 配置和使用说明（Skill），不包含可执行文件，也不会收集账号密码。使用说明就是冰爪自带的 `iceonix` 技能，和在冰爪 App 里点「接入」装的是同一份。
-
 ## 安装
+
+先装好冰爪 App，再装插件。
+
+1. 准备一台 M 系列芯片的 Mac，macOS 15 或更高，从 [iceonix.com](https://iceonix.com) 下载冰爪。
+2. 打开一次，照着引导登录、给「辅助功能」和「自动化」权限，再连上要发的平台。
+3. 装插件：
 
 **Claude Code**
 
@@ -30,30 +36,57 @@ codex plugin add iceonix@iceonix
 
 也可以在 Codex 里输入 `/plugins`，找到「冰爪 Iceonix」安装。
 
-**Claude 桌面版、WorkBuddy、Antigravity**
+**Claude 桌面版、WorkBuddy、Antigravity、Hermes** 不用装插件：在冰爪里按 `⌘,` 打开设置，到「连接 AI」点「连接」，再重启那个工具。Claude Code 和 Codex 也能这样连，和装插件选一种就行。
 
-在冰爪 App 的「设置 → Agent 与接入」里点对应工具的「接入」，按提示重启即可。Claude Code 和 Codex 也可以这样接入；已经在冰爪里接入过的工具不用再装插件，两种方式选一种。
+装好后新开一个对话，说「用冰爪看看我各平台的登录状态」。能答上来，就是连通了。
 
-## 怎么用
+## 可以这样说
 
-直接在对话里说，例如：
+发布：
 
-- 把冰爪里正在剪的这条口误和停顿剪掉，剪好交给达芬奇精剪
-- 把这个项目写成公众号文章，我在冰爪里看排版
-- 打开我最近的冰爪项目，我要确认正文和发布文案
-- 看看我的冰爪各平台登录状态，需要时让我扫码
-- 看看冰爪最近一批发布的进度
-- 把这篇正文改写成小红书图文，保存到冰爪项目
+- 用冰爪把桌面上的海边 vlog.mov 发到抖音、小红书和视频号，标题和文案按各平台的习惯分别写
+- 把这 6 张图发到小红书，定在明天早上 9 点
+- 这条先在视频号预演一遍，填好就停，别真发
+- 看看刚才那批发得怎么样，没成功的平台再试一次
 
-冰爪面板出现的位置：
+登录和评论：
 
-| 工具 | 面板位置 |
+- 看看我哪些平台掉登录了，把二维码给我扫
+- 我小红书最新那条笔记下面，大家都在说什么？
+
+公众号：
+
+- 把这篇文章排好版，存到公众号草稿箱
+
+预演会打开平台、上传素材、填好内容，只差最后一下不点。
+
+## 能发到哪
+
+| 内容 | 平台 |
+| --- | --- |
+| 视频 | 视频号、抖音、小红书、B站、快手、今日头条、YouTube、TikTok、Instagram、Facebook、X、Threads |
+| 图文 | 上面除了 YouTube 都行，再加微信朋友圈 |
+| 公众号 | 只存草稿，群发由你自己点 |
+
+各平台的字数、定时和声明差别，见[各平台说明](https://iceonix.com/docs/zh/17-platform-details)。
+
+## 在面板里确认
+
+有些事看一眼、点一下更快：核对正文、扫码登录、看每个平台发得怎么样。这时 AI 会打开冰爪面板：
+
+| 工具 | 面板在哪 |
 | --- | --- |
 | Claude 桌面版 | 直接显示在对话里 |
-| Codex | 右侧内置浏览器打开冰爪工作台 |
-| Claude Code 等终端工具 | AI 给出本机链接，点开在浏览器里操作 |
+| Codex | 右侧的内置浏览器 |
+| Claude Code 等终端工具 | AI 给一个本机链接，点开在浏览器里操作 |
 
-在面板里可以改正文和图文草稿、扫码登录、确认后重试没成功的平台，底部的提示词按钮会把下一步发回对话。面板里的保存只改草稿；真实发布前 AI 会再向你确认一次。
+在面板里保存，改的只是草稿；要真发，还得在对话里确认。
+
+## 先说清楚
+
+- 自动发布有被平台限制的风险，冰爪不保证不封号，也不刷量、不养号。发什么、发多少，你来定。
+- 冰爪发布时会操作 Safari，那几分钟先别碰键盘鼠标。
+- 插件里只有 MCP 配置和使用说明，没有可执行文件。它只连你本机的冰爪 App，面板链接也只在本机能打开。
 
 ## 更新
 
@@ -62,22 +95,24 @@ claude plugin marketplace update iceonix   # Claude Code
 codex plugin marketplace upgrade           # Codex
 ```
 
-插件版本与冰爪 App 同步，更新 App 后建议同时更新插件。
-
-## 安全
-
-- 一切都在你自己的 Mac 上运行：MCP 只连本机冰爪 App，工作台链接只监听 127.0.0.1。
-- 账号密码、Cookie 与平台会话不经过 AI，也不经过插件。
-- 真实发布（包括重发、重试）必须带上用户确认，冰爪会拒绝未经确认的请求。
+插件版本跟着冰爪 App 走，更新 App 后也更新一下插件。
 
 ## English
 
-Iceonix plugin for Claude Code and Codex. It lets your AI assistant edit the video open in Iceonix, lay out WeChat articles, review projects, handle platform QR logins and follow publishing progress, while the Iceonix macOS app does the editing and publishing on your Mac. Install the app from [iceonix.com](https://iceonix.com) and open it once, then:
+Tell Claude Code or Codex what to post, and Iceonix publishes your videos and image posts to YouTube, X, Instagram, TikTok, Douyin, Xiaohongshu, WeChat Channels and more. Your AI writes the copy; the Iceonix app on your Mac does the publishing in your own Safari, with your own accounts.
+
+- Real publishing always needs your confirmation.
+- If the result is unclear, it stops and waits for you instead of posting twice.
+- The free plan covers one platform. New accounts get 14 days of all platforms, then US$19.99 once.
+
+You need an Apple Silicon Mac with macOS 15 or later. Install the app from [iceonix.com](https://iceonix.com/en/), open it once, then:
 
 ```bash
 claude plugin marketplace add AyuTao/iceonix-plugins && claude plugin install iceonix@iceonix
 codex plugin marketplace add AyuTao/iceonix-plugins && codex plugin add iceonix@iceonix
 ```
+
+Automated posting can get an account restricted. Iceonix can't guarantee it won't happen, and it doesn't do fake engagement.
 
 ## License
 

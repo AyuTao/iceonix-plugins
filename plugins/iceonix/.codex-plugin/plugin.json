@@ -1,7 +1,7 @@
 {
   "name": "iceonix",
   "version": "0.16.1",
-  "description": "在 Codex 里确认冰爪创作项目、扫码登录平台、跟进发布进度；真实发布由冰爪 App 在你的 Mac 上执行。",
+  "description": "对 AI 说一句，把视频和图文发到抖音、小红书、视频号、B站、YouTube 等平台；由冰爪 App 在你的 Mac 上用你自己的账号发，发之前要你确认。",
   "author": {
     "name": "Iceonix"
   },
@@ -10,14 +10,20 @@
     "iceonix",
     "publishing",
     "creator",
-    "mcp"
+    "mcp",
+    "douyin",
+    "xiaohongshu",
+    "wechat-channels",
+    "bilibili",
+    "youtube",
+    "social-media"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "冰爪 Iceonix",
-    "shortDescription": "在对话里确认项目、处理登录、跟进发布",
-    "longDescription": "打开冰爪工作台核对 Markdown 正文与图文草稿、扫码登录各平台、逐平台查看发布进度并在确认后重试失败平台。账号密码不经过 AI，真实发布前会再次向你确认。需要先安装并运行冰爪 App。",
+    "shortDescription": "对 AI 说一句，发到各个平台",
+    "longDescription": "AI 写标题和文案，冰爪在你的 Mac 上用你自己的账号，把视频和图文发到抖音、小红书、视频号、B站、YouTube 等平台。扫码登录、看进度、重试没成功的平台，也都在对话里。真实发布前会向你确认，账号密码不经过 AI。需要先安装并运行冰爪 App。",
     "developerName": "Iceonix",
     "category": "Productivity",
     "capabilities": [
@@ -25,7 +31,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "打开我最近的冰爪项目，我要确认正文和发布文案",
+      "用冰爪把桌面上的视频发到抖音和小红书，标题和文案你来写",
       "看看我的冰爪各平台登录状态，需要时让我扫码",
       "看看冰爪最近一批发布的进度"
     ],

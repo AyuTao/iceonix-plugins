@@ -4,13 +4,13 @@
     "name": "Iceonix"
   },
   "metadata": {
-    "description": "冰爪 Iceonix 官方插件：在 AI 工具里确认创作项目、处理平台登录、跟进发布进度。需要先安装冰爪 App。"
+    "description": "冰爪 Iceonix 官方插件：对 AI 说一句，用你自己的账号把视频和图文发到各个平台。需要先安装冰爪 App（macOS 15 以上，Apple 芯片）。"
   },
   "plugins": [
     {
       "name": "iceonix",
       "source": "./plugins/iceonix",
-      "description": "在 AI 对话里确认冰爪创作项目、扫码登录平台、跟进发布进度",
+      "description": "对 AI 说一句，把视频和图文发到抖音、小红书、视频号等平台",
       "category": "productivity"
     }
   ]
